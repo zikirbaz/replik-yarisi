@@ -1,0 +1,41 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "masalar": {
+      "$kod": {
+        ".read": "auth != null",
+        ".validate": "$kod.matches(/^[0-9]{4}$/)",
+        "kurucu": {
+          ".write": "auth != null && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 43200000)",
+          ".validate": "newData.hasChildren(['u', 't'])",
+          "u": { ".validate": "newData.val() === auth.uid" },
+          "t": { ".validate": "newData.val() === now" },
+          "$baska": { ".validate": false }
+        },
+        "oyuncular": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isString() && newData.val().length <= 4096"
+          }
+        },
+        "$baska": { ".validate": false }
+      }
+    },
+    "replikler": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.exists()) || (data.child('u').val() === auth.uid && !newData.exists()))",
+        ".validate": "newData.hasChildren(['q', 'o', 'a', 'u'])",
+        "q": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 400" },
+        "o": {
+          ".validate": "newData.hasChildren(['0', '1', '2', '3'])",
+          "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 100" }
+        },
+        "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0" },
+        "u": { ".validate": "newData.val() === auth.uid" },
+        "$baska": { ".validate": false }
+      }
+    }
+  }
+}

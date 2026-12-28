@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Replik yarışı</title>
+<meta name="claude:search" content="Gibi dizisi hayranları için 4 kişilik canlı bilgi ve replik yarışı. Bir kişi oda kurar, diğerleri 4 haneli kodla girer; soru herkese aynı anda çıkar, hızlı ve doğru cevap daha çok puan getirir. Oyuncular kendi repliklerini ekleyebilir. Koyu turkuaz zeminde puanla dolan ince belli çay bardakları. Kahoot tarzı quiz, trivia, bilgi yarışması.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d5553;--deep:#083b3a;--ink:#fff;--soft:#c5e4e0;--tea:#b8330f;--man:#ffa51f;--ok:#2fbf71}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,8vw,52px);line-height:1.05;font-weight:900}h2{font-size:26px;line-height:1.15;font-weight:900}
+main{max-width:860px;margin:auto;padding:24px 16px 48px}[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 20px;font-weight:700;background:var(--deep);cursor:pointer}
+button.go{background:var(--man);color:#2a1500}button:disabled{opacity:.5;cursor:default}button.link{background:none;text-decoration:underline;padding:10px 4px;font-weight:500}
+input,textarea,select{width:100%;min-height:48px;border:2px solid #ffffff40;border-radius:12px;background:var(--deep);padding:10px 14px}
+:focus-visible{outline:3px solid var(--man);outline-offset:2px}
+label{display:block;font-weight:500;margin-bottom:4px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.soft{color:var(--soft)}.stack{display:grid;gap:16px}
+#msg{background:#fff;color:#4a1206;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<p id="msg" role="status" hidden></p>
+
+<style>
+#home{gap:24px}.scene{margin:0 calc(50% - 50vw);background:linear-gradient(#0d5553,#0f6b66 62%,#7d1f0b 62%,#5e1606);display:flex;justify-content:center}
+.scene svg{width:100%;max-width:760px;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.two form,.two>div{background:var(--deep);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
+.two input{background:var(--bg)}#code{font-size:26px;font-weight:900;text-align:center}
+</style>
+<section id="home" class="stack">
+<div class="stack" style="gap:8px"><h1>Replik yarışı</h1><p class="soft">Gibi’yi ne kadar biliyorsun? Soru dördünüze aynı anda çıkar, hızlı bilen çayı kapar.</p></div>
+<div class="scene"><svg viewBox="0 0 760 240" id="scene" role="img" aria-label="Masada dört çay bardağı ve mandalinalar"></svg></div>
+<div><label for="name">Takma adın</label><input id="name" maxlength="14" autocomplete="off" placeholder="Masada görünecek ad"></div>
+<div class="two">
+<div><h2>Oda kur</h2><p class="soft">Kodu arkadaşlarına ver, en fazla 4 kişi.</p><button class="go" id="create">Oda kur</button></div>
+<form id="joinf"><h2>Odaya gir</h2><label for="code">4 haneli oda numarası</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go">Odaya gir</button></form>
+</div>
+<div class="row"><button id="openq">Replik ekle (<span id="qn">0</span>)</button></div>
+<p class="soft">Herkesin maç başına üç jokeri var. Yarı yarıya iki yanlışı siler, çifte demli o sorunun puanını ikiye katlar, çayına göz dik ise doğru bilirsen rakipten 300 puana kadar alır. Üst üste bilene bonus yazılır, son soru çift puandır.</p>
+<p class="soft" style="font-size:14px">Hayran yapımıdır, diziyle veya yapımcısıyla resmî bir bağı yoktur.</p>
+</section>
+
+<style>
+.big{font-size:64px;line-height:1;font-weight:900;color:var(--man)}
+.glasses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;background:var(--tea);border-radius:16px;padding:18px 8px}
+.glasses svg{width:min(100%,88px);display:block;margin:auto}.glasses b{display:block;overflow-wrap:anywhere;line-height:1.2;margin-top:6px}.glasses span{font-size:14px;display:block}.empty{opacity:.45}
+.glasses rect{transition:y .8s,height .8s}
+</style>
+<section id="lobby" class="stack" hidden>
+<div class="row" style="justify-content:space-between"><div><p class="soft">Oda numarası</p><p class="big" id="showcode"></p></div><button class="leave">Odadan çık</button></div>
+<div class="glasses" id="g1"></div>
+<div id="hostset" class="stack"><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+<div><label for="src">Sorular</label><select id="src"><option value="mix">Karışık</option><option value="own">Sadece bizim replikler</option><option value="base">Sadece dizi bilgisi</option></select></div>
+<div><label for="cnt">Soru sayısı</label><select id="cnt"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+<div><label for="sec">Süre</label><select id="sec"><option value="10">10 saniye</option><option value="15" selected>15 saniye</option><option value="25">25 saniye</option></select></div></div>
+<button class="go" id="start">Oyunu başlat</button></div>
+<p id="wait" class="soft">Odayı kuran kişi oyunu başlatınca ilk soru gelecek.</p>
+</section>
+
+<style>
+.bar{height:14px;border-radius:7px;background:var(--deep);overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--man);transform-origin:left}
+#qt{font-size:clamp(22px,4.6vw,32px);line-height:1.25;font-weight:700;overflow-wrap:anywhere;min-height:3.6em;display:grid;align-content:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.opts button{min-height:72px;text-align:left;font-size:18px;overflow-wrap:anywhere;background:#fff;color:#0b2f2e;border:4px solid #fff}
+.opts button:disabled{opacity:1}.opts .mine{border-color:var(--man);background:#ffe3b5}.opts .right{background:var(--ok);border-color:var(--ok);color:#04250f}.opts .wrong{background:#f3b7a6;border-color:#f3b7a6}.opts .dim{opacity:.55!important}
+.jok,.laf{display:flex;flex-wrap:wrap;gap:8px}.jok button,.laf button{padding:8px 14px;font-size:15px}.jok button[aria-pressed=true]{background:var(--man);color:#2a1500}.laf button{background:#ffffff1f;min-height:44px;font-weight:500}.glasses span.say{background:#fff;color:#4a1206;border-radius:8px;padding:2px 4px;font-weight:700}
+.opts small{display:block;font-weight:500;font-size:14px}
+</style>
+<section id="play" class="stack" hidden>
+<div class="row" style="justify-content:space-between;align-items:center"><b id="prog"></b><button class="leave">Odadan çık</button></div>
+<div class="bar"><i id="time"></i></div><p id="qt"></p><div class="opts" id="opts"></div>
+<div class="jok" id="jok"><button id="jh">Yarı yarıya</button><button id="jd" aria-pressed="false">Çifte demli</button><button id="js" aria-pressed="false">Çayına göz dik</button></div><div class="jok" id="rakip" hidden></div>
+<div class="row" style="justify-content:space-between;align-items:center"><b id="res" role="status"></b><button class="go" id="next" hidden>Sonraki soru</button></div>
+<div class="glasses" id="g2"></div><div class="laf" aria-label="Laf at"></div></section>
+
+<section id="end" class="stack" hidden><h1 id="win"></h1><div class="glasses" id="g3"></div><div class="laf" aria-label="Laf at"></div><div class="row"><button class="go" id="again">Yeni oyun</button><button class="leave">Odadan çık</button></div><p class="soft" id="endwait">Kurucu yeni oyun açabilir, odada kalman yeterli.</p></section>
+
+<style>#list{display:grid;gap:8px}#list div{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--deep);border-radius:12px;padding:8px 14px}#list p{overflow-wrap:anywhere}
+#oneo>div{display:flex;gap:10px;align-items:center;margin-bottom:8px}#oneo input[type=radio]{width:24px;min-height:44px;flex:none;accent-color:var(--man)}</style>
+<section id="bank" class="stack" hidden>
+<div class="row" style="justify-content:space-between"><h1>Bizim replikler</h1><button id="closeq">Geri dön</button></div>
+<div class="two"><form id="bulkf"><h2>Kim söyledi?</h2><label for="bulk">Her satıra bir replik, sonra | ve söyleyen</label><textarea id="bulk" rows="6" placeholder="aklındaki replik | Yılmaz"></textarea><p class="soft">Şıklar Yılmaz, İlkkan, Ersoy ve Başka biri olur.</p><button class="go">Satırları ekle</button></form>
+<form id="onef"><h2>Kendi sorun</h2><label for="oneq">Soru, örneğin “Bu repliğin devamı ne?”</label><textarea id="oneq" rows="2" maxlength="300"></textarea><fieldset id="oneo" style="border:0;padding:0;margin:0"><legend>Şıklar, doğru olanı işaretle</legend></fieldset><button class="go">Soruyu ekle</button></form></div>
+<h2>Eklenenler</h2><div id="list"></div></section>
+</main>
+<script src="ayar.js"></script><script src="baglanti.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const WEB=!!window.WEB_SURUMU;
+const WHO=['Yılmaz','İlkkan','Ersoy','Başka biri'];
+// İlk şık her zaman doğru cevaptır; oyunda karıştırılır.
+const BASE=[
+['Yılmaz’ı kim canlandırıyor?','Feyyaz Yiğit','Kıvanç Kılınç','Ahmet Kürşat Öçalan','Celal Öztürk'],
+['İlkkan’ı kim canlandırıyor?','Kıvanç Kılınç','Feyyaz Yiğit','Ahmet Kürşat Öçalan','Fatih Batı'],
+['Ersoy’u kim canlandırıyor?','Ahmet Kürşat Öçalan','Kıvanç Kılınç','Feyyaz Yiğit','Mesut Berber'],
+['Esra karakterini kim canlandırıyor?','Ezgi Ay','Ecem Erkek','Melis Babadağ','Füsun Demirel'],
+['“Erasmus’la Gelen Yamyam”da Lukas kimin babaannesini yiyor?','Ersoy’un','Yılmaz’ın','İlkkan’ın','Yalvaç’ın'],
+['Erasmus’la gelen Lukas nereli?','Hollanda','Almanya','Belçika','Polonya'],
+['“Kuki” bölümünde parasızlıktan köle olmayı kabul eden kim?','İlkkan','Yılmaz','Ersoy','Lukas'],
+['Vücutçu Yalvaç hangi ülkeden geliyor?','Belçika','Hollanda','Almanya','Fransa'],
+['Vücutçu Yalvaç kimin yeğeni?','İlkkan’ın','Yılmaz’ın','Ersoy’un','Esra’nın'],
+['“Büfe” bölümünde büfe nereye taşınıyor?','Nazilli','Gebze','Dilovası','Ayvalık'],
+['“Demir Kalenin Kuzgunları”nda Ersoy hangi karakter?','Cüce barbar','Ateş büyücüsü','Yarı elf paladin','Hırsız okçu'],
+['“Demir Kalenin Kuzgunları”nda Yılmaz hangi karakter?','Ateş büyücüsü','Cüce barbar','Yarı elf paladin','Ork şaman'],
+['“165” bölümündeki zekâ testinde kim dâhi çıkıyor?','Ersoy','İlkkan','Yılmaz','Hiçbiri'],
+['“Kahır”da Yılmaz kimin ardından aşk acısı çekiyor?','Türkan','Esra','Gülnuray','Şadan'],
+['Yılbaşı özel bölümü “Tombala”da Ersoy neye düşkün?','Mandalina','Kestane','Waffle','Barbunya'],
+['“Vita Brevis” üçlüyü hangi döneme götürüyor?','Antik Roma','Taş Devri','Osmanlı','Vahşi Batı'],
+['“Çaça ve Cosplay”de çaçaya merak saran kim?','İlkkan','Ersoy','Yılmaz','Yalvaç'],
+['“Çaça ve Cosplay”de sevgilisi sayesinde cosplay’i keşfeden kim?','Ersoy','İlkkan','Yılmaz','Lukas'],
+['Dizinin ilk bölümünün adı ne?','Kokariç','Vatka','Badana','Nü Model'],
+['Dizi hangi platformda yayınlandı?','Exxen','BluTV','GAIN','Netflix'],
+['“Yapılanlar” bölümlerinde Don Yılmaz’ın hikâyesi hangi şehirde geçiyor?','New York','Chicago','Palermo','Napoli'],
+['“Badana”da Yılmaz düz badana isterken boya ustası ne yapıyor?','Duvarda sanat icra ediyor','Parayı alıp kaçıyor','Yanlış evi boyuyor','Evi satmaya kalkıyor'],
+['“Kan Parası”nda Yılmaz’ın düşürdüğü hangi şeyin sesi başlarını belaya sokuyor?','Çay tabağı','Tencere','Telefon','Saksı'],
+['“Yokluk” bölümünde yolculuk nereye?','Dilovası','Nazilli','Gebze','Bandırma'],
+['“Mazbut Bir Hayat, Sağlam Bir Ahlak, Bol Bol Sevgi”de üçlü evdeki neyi değiştirmek istiyor?','Yemek masasını','Koltuk takımını','Buzdolabını','Perdeleri'],
+['Kim söyledi? “İlkkan tiksiniyorum şu sözlerinden!”','Ersoy','Yılmaz','Esra','Başka biri'],
+['Kim söyledi? “SMS geldi mi lan?”','İlkkan','Yılmaz','Ersoy','Başka biri'],
+['Kim söyledi? “Un aldık ya!”','Yılmaz','İlkkan','Ersoy','Başka biri'],
+['Kim söyledi? “Deveden büyük fil var.”','İlkkan','Yılmaz','Ersoy','Başka biri'],
+['Kim söyledi? “Tanıdığın bir vandal var mı?”','İlkkan','Yılmaz','Ersoy','Başka biri'],
+['Kim söyledi? “Ben senin aksine bir bireyim.”','Yılmaz','İlkkan','Ersoy','Başka biri'],
+['Finalin vedasında kim söylüyor? “Çocuklar, kusura bakmıyoruz.”','Yılmaz','İlkkan','Ersoy','Başka biri'],
+['Cebinde çok az para olmasının hiç olmamasından daha çok acıttığını kim söylüyor?','Yılmaz','İlkkan','Ersoy','Esra'],
+['Cenaze arabasına bakıp arabanın kaderine dertlenen kim?','İlkkan','Yılmaz','Ersoy','Yalvaç'],
+['Sevilmemenin insanı geliştirdiğini savunan kim?','Yılmaz','İlkkan','Ersoy','Türkan'],
+['Hayatın temel unsurlarını sayarken hep “saygı”da kalan kim?','İlkkan','Ersoy','Yılmaz','Esra'],
+['Aynaya yumruk atıp sonra dengesini kaybettiğini söyleyen kim?','Ersoy','Yılmaz','İlkkan','Yalvaç'],
+['Diğer ikisi kapışmaya başlayınca ortalığı yatıştırmaya çalışan genelde kim?','Ersoy','Yılmaz','İlkkan','Esra'],
+['“Vatka” bölümünde vatkalı ceket diktiren kim?','Yılmaz','İlkkan','Ersoy','Berk'],
+['“Kokariç”te her şeyi başlatan ne?','Yanlış yazılmış bir tabela','Kaybolan bir cüzdan','Bozuk bir kokoreç','Bir piyango bileti'],
+['“Kokariç”te Yılmaz ile İlkkan yalan söyleye söyleye hangi işe sürükleniyor?','Kokoreççilik','Tabelacılık','Badanacılık','Terzilik'],
+['“Nü Model”deki yaşlı Abidin nerede modellik yapıyor?','Güzel sanatlar fakültesinde','Belediye kursunda','Moda evinde','Halk eğitim merkezinde'],
+['Yamyam Lukas’ın yediği babaannenin adı ne?','Serpil','Necla','Meryem','Tülin'],
+['Ersoy diziye hangi bölümde katılıyor?','Erasmus’la Gelen Yamyam','Kokariç','Vatka','Badana'],
+['“Yanlış Mentor”da kendine yol gösterecek birini arayan kim?','Yılmaz','İlkkan','Ersoy','Berk'],
+['“Karanlık Güç”te mahalleliye göre karanlık güç hangi inşaatta uyandırılıyor?','Anaokulu','Cami','Metro','Alışveriş merkezi'],
+['“Karanlık Güç”te apartman toplantısından kimi çağırma kararı çıkıyor?','Medyum','Polis','Belediye başkanı','Papaz'],
+['“İkinci Yol”a göre İlkkan bebekken nereye bırakılmış?','Cami avlusuna','Hastane kapısına','Otogara','Karakola'],
+['“İkinci Yol”da İlkkan kendini neyle dolu bir labirentte buluyor?','Yarasa','Fare','Yılan','Örümcek'],
+['“Ayırtma Yenilemesi”nde sevgilisini kaybetmemek için medyuma giden kim?','İlkkan','Yılmaz','Ersoy','Berk'],
+['İlkkan’ın sevgilisi on yıllığına hangi ülkeye gideceğini söylüyor?','Jamaika','Küba','Hollanda','Kanada'],
+['“Kan Parası”nda çay tabağı nerede düşüyor?','Arkadaşlarının yeni açtığı kafede','Hastane kantininde','Cenaze evinde','Vapurda'],
+['“Yılmaz Bey Banyo”da Yılmaz kimlere ücretsiz banyo yaptırıyor?','Mahalledeki yaşlılara','Sokak köpeklerine','Askerden dönenlere','Komşu çocuklarına'],
+['“Sokak Röportajı”nda sözleriyle mahalleyi kızdıran röportajı kim veriyor?','Yılmaz','İlkkan','Ersoy','Ümran abla'],
+['Yılmaz ile Ersoy’un ameliyatı için para topladığı Ozan kimin torunu?','Ümran abla','Meryem yenge','Abidin dayı','Serpil babaanne'],
+['Ozan için toplanan ameliyat parasının aslı ne çıkıyor?','Ümran abla mahalleyi dolandırıyor','Para yanlış hesaba gidiyor','Ozan ameliyattan kaçıyor','Parayı Yalvaç harcıyor'],
+['Ümran ablanın evinde flash belleğin olduğu çantayı kim unutuyor?','Ersoy','Yılmaz','İlkkan','Ozan'],
+['“Resimdeki Ünlü” bölümünün tanıtımında adı geçen şarkıcı kim?','Celine Dion','Madonna','Shakira','Mariah Carey'],
+['Vücutçu Yalvaç’ı kim canlandırıyor?','Arda Berç Dalıcı','Celal Öztürk','Rasim Can Güneş','Volkan Aktan'],
+['İlkkan’ın soyadı ne?','Yedinci','Sekizinci','Birinci','Sonuncu'],
+['“Kahır”daki Türkan’ı kim canlandırıyor?','Gökçe Aydın','Ezgi Ay','Berna Tuna','İdil Memi'],
+['Dizinin senaryosunu Feyyaz Yiğit ile birlikte kim yazdı?','Aziz Kedi','Ömer Sinir','Onur Uzun','Barış Yöş'],
+['Senarist Aziz Kedi final bölümünde kimi oynuyor?','Zonnaro’nun adamını','Bir taksiciyi','Yılmaz’ın babasını','Bir garsonu'],
+['“Yapılanlar”da Don Yılmaz’ı seçim yapmaya zorlayan kim?','Carlo Zonnaro','Büyücü Rondak','Cenox','Kutalmış'],
+['Dizi toplam kaç bölüm sürdü?','68','55','72','60'],
+['Dizi kaç sezon sürdü?','6','5','7','4'],
+['İlk bölüm hangi tarihte yayınlandı?','1 Ocak 2021','14 Şubat 2020','1 Eylül 2021','31 Aralık 2021'],
+['Dizi hangi ay ve yılda final yaptı?','Haziran 2025','Mayıs 2024','Aralık 2024','Eylül 2025'],
+['Birinci sezonun son bölümü hangisi?','Atın Bulunuşu','Kan Parası','Yılmaz Bey Banyo','Badana'],
+['“Atın Bulunuşu” hangi dönemde geçiyor?','Taş Devri','Antik Roma','Orta Çağ','Lale Devri'],
+['“Demir Kalenin Kuzgunları”nda İlkkan hangi karakter?','Yarı elf yarı ork paladin','Cüce barbar','Ateş büyücüsü','İnsan okçu'],
+['“Bilanço”da arkadaşlar ne için toplanıyor?','Masa oyunu','Maç','Doğum günü','Film gecesi'],
+['“165” bölümünün gizemi nerede geçiyor?','Gebze','Nazilli','Dilovası','Kadıköy'],
+['Ersoy Dilovası’ndaki işi neyin karşılığında kabul ediyor?','Yemek','Kira','Altın','Sigorta'],
+['“Aşağılık Adam Kanlar İçinde”de sergisi olan eski sevgili kimin?','İlkkan’ın','Yılmaz’ın','Ersoy’un','Yalvaç’ın'],
+['“Şadan”da apartmana kimler taşınıyor?','Üç kız kardeş','Emekli bir albay','Bir müzik grubu','Yeni evli bir çift'],
+['“Geleceğin Habercisi Genç Yetişkinler”de üçlü kimlerin önünde panele çıkıyor?','Lise öğrencilerinin','Milletvekillerinin','Doktorların','Emeklilerin'],
+['“Gece Kaplanları”nda grup nereden dönüyor?','Kaplıcadan','Kayaktan','Askerden','Düğünden'],
+['Kim söyledi? “Sen tanıştığımız bütün kadınlarla aynı fikirdesin İlkkan!”','Yılmaz','Ersoy','Esra','Türkan']
+];
+const mem=(s,k,v)=>{try{if(v===undefined)return JSON.parse(s.getItem(k));if(v===null)s.removeItem(k);else s.setItem(k,JSON.stringify(v))}catch{return null}};
+const L=(()=>{try{return localStorage}catch{return{}}})(),S=(()=>{try{return sessionStorage}catch{return{}}})();
+const GP='M8 5C8 30 19 38 19 52C19 66 7 74 9 90Q10 97 18 97L42 97Q50 97 51 90C53 74 41 66 41 52C41 38 52 30 52 5Z';
+const glass=(id,f)=>`<clipPath id="${id}"><path d="${GP}"/></clipPath><path d="${GP}" fill="#ffffff38"/><g clip-path="url(#${id})"><rect x="0" width="60" y="${97-92*f}" height="${92*f}" fill="#d8420f"/><rect x="0" width="60" y="${97-92*f}" height="${f?4:0}" fill="#ff8a3c"/><path d="M12 0Q14 32 24 50Q14 72 14 97L8 97L2 0Z" fill="#ffffff55"/></g><path d="${GP}" fill="none" stroke="#fff" stroke-width="2.5"/><ellipse cx="30" cy="101" rx="29" ry="5" fill="#fff"/><ellipse cx="30" cy="100" rx="19" ry="2.5" fill="#d9e6e4"/>`;
+const mand=(x,y,r)=>`<g transform="translate(${x} ${y})"><ellipse cx="6" cy="${r*.93}" rx="${r*1.15}" ry="${r*.2}" fill="#4a1004"/><ellipse rx="${r}" ry="${r*.88}" fill="#ffa51f"/><path d="M${-r*.5} ${r*.76}Q${r*.75} ${r*.55} ${r*.72} ${-r*.6}Q${r*1.35} ${r*.2} ${r*.4} ${r*.81}Q0 ${r} ${-r*.5} ${r*.76}Z" fill="#e77b0a"/><ellipse cx="${-r*.4}" cy="${-r*.35}" rx="${r*.22}" ry="${r*.14}" fill="#ffd595"/><path d="M0 ${-r*.8}q${r*.3} ${-r*.55} ${r*.85} ${-r*.4}q${-r*.3} ${r*.5} ${-r*.85} ${r*.4}Z" fill="#2c8a4b"/></g>`;
+$('scene').innerHTML=[[70,.9],[215,.55],[430,.75],[575,.35]].map(([x,f],i)=>`<g transform="translate(${x} 36) scale(1.55)"><ellipse cx="38" cy="105" rx="36" ry="6" fill="#4a1004"/>${glass('s'+i,f)}</g>`).join('')+mand(365,178,32)+mand(706,186,28)+mand(40,196,24);
+
+let room=null,rm=null,local=false,off=null,db=null,own=[],ownReady=false,host=false,code='',peers=[],G=null,shownK='',t0=0,ans=null,tHost=0,seenHost=false,joinedAt=0,back='home',draft={};
+const pid=mem(S,'pid')||Math.random().toString(36).slice(2,12);mem(S,'pid',pid);
+$('name').value=mem(L,'name')||'';
+const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t;if(t)$('msg').scrollIntoView({block:'nearest'})};
+const show=v=>['home','lobby','play','end','bank'].forEach(i=>$(i).hidden=i!==v);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const int=(v,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.round(+v))):a;
+
+// Bağlantı yoksa aynı oyun tek kişilik çalışır.
+const solo=()=>{let me={},cb=null;const p=()=>[{peer:'me',sameTab:true,isMe:true,presence:me}];return{presence(x){me={...me,...x};queueMicrotask(()=>cb&&cb({peers:p()}));return Promise.resolve()},peers:p,onPeers(f){cb=f;queueMicrotask(()=>f({peers:p()}));return()=>cb=null},leave(){cb=null;return Promise.resolve()}}};
+const ready=Promise.race([Promise.resolve().then(()=>window.claude?.use('room')),new Promise(r=>setTimeout(()=>r(null),12000))]).catch(()=>null).then(r=>room=r||null);
+
+async function enter(c,asHost,g){
+  const name=$('name').value.trim().slice(0,14);if(!name){say('Önce takma adını yaz.');$('name').focus();return}
+  mem(L,'name',name);say('Masaya bağlanılıyor…');$('create').disabled=true;
+  try{await ready;
+    if(!room&&!asHost){say(WEB?'Canlı bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile.':'Canlı bağlantı kurulamadı. Claude hesabınla giriş yaptığından ve sayfaya davet edildiğinden emin ol.');return}
+    local=!room;rm=room?await room.join('masa-'+c):solo();
+    code=c;host=asHost;G=g||null;shownK='';ans=null;seenHost=asHost;joinedAt=Date.now();
+    if(host){G=G||{p:'lobby',r:[[pid,name]],s:{}};tHost=Date.now()+4000}
+    await rm.presence({pid,name,a:null,host:host?1:null,v:host?Date.now():null,g:host?G:null});
+    save();off=rm.onPeers(c=>{peers=c.peers;hostStep();draw()},()=>{leave();say('Bağlantı koptu. Aynı numarayla tekrar girebilirsin.')});
+    try{if(!local)location.hash='oda-'+c}catch{}
+    say(local?'Canlı bağlantı yok, tek kişilik deneme olarak açıldı.':'');$('showcode').textContent=c;draw();
+  }catch(e){rm=null;say('Odaya girilemedi, birazdan tekrar dene.')}
+  finally{$('create').disabled=false}
+}
+const save=()=>mem(S,'game',rm?{code,host,g:host?G:null}:null);
+function leave(){off&&off();rm&&rm.leave().catch(()=>{});rm=off=G=null;host=false;peers=[];save();show('home');say('')}
+const push=()=>{rm.presence({g:G,v:Date.now()}).catch(()=>{});save();draw()};
+
+// --- Kurucunun tarafı: oyuncu listesi, süre ve puan ---
+function hostStep(){
+  if(!host||!G)return;let ch=false;
+  const here=peers.map(p=>p.presence).filter(p=>typeof p.pid==='string'&&typeof p.name==='string');
+  if(G.p==='lobby'||G.p==='end'){
+    const keep=G.r.filter(([i])=>i===pid||here.some(p=>p.pid===i));if(G.p==='lobby'&&keep.length!==G.r.length&&Date.now()>tHost){G={...G,r:keep};ch=true}
+    if(G.p==='lobby')for(const p of here)if(G.r.length<4&&!G.r.some(([i])=>i===p.pid)){G={...G,r:[...G.r,[p.pid.slice(0,20),p.name.slice(0,14)]]};ch=true}
+  }
+  if(G.p==='q'){for(const p of here){const i=p.pid;if(p.j?.k===G.k&&G.r.some(x=>x[0]===i)&&!G.u?.[i]?.h&&!got(i)&&deck[G.n]){const w=shuffle([0,1,2,3].filter(x=>x!==deck[G.n].a)).slice(0,2);G={...G,h:{...G.h,[i]:w},u:{...G.u,[i]:{...G.u?.[i],h:1}}};ch=true}}
+    const act=G.r.filter(([i])=>here.some(p=>p.pid===i)),done=act.filter(([i])=>got(i));if(act.length&&done.length===act.length){reveal();return}}
+  if(ch)push();
+}
+const got=i=>{for(const p of peers){const a=p.presence.a;if(p.presence.pid===i&&a&&G&&a.k===G.k)return a}};
+function reveal(){
+  const cur=deck[G.n];if(!cur||G.p!=='q')return;const s={...G.s},d={},c={};
+  const u={...G.u},st={...G.st},z=[],fin=G.n+1===G.N?2:1,steal=[];
+  for(const [i] of G.r){const a=got(i);d[i]=0;let ok=false;
+    if(a){c[i]=int(a.c,0,3);ok=c[i]===cur.a;const x=(a.x==='d'||a.x==='s')&&!u[i]?.[a.x]?a.x:'';if(x)u[i]={...u[i],[x]:1};
+      if(ok){st[i]=(st[i]||0)+1;d[i]=(500+Math.round(500*(1-int(a.ms,0,G.t*1000)/(G.t*1000))))*fin*(x==='d'?2:1)+Math.min(300,100*(st[i]-1));if(x==='s'&&a.y!==i&&G.r.some(r=>r[0]===a.y))steal.push([i,a.y])}}
+    if(!ok)st[i]=0;s[i]=(s[i]||0)+d[i]}
+  for(const [i,y] of steal){const m=Math.min(300,s[y]);s[y]-=m;d[y]-=m;s[i]+=m;d[i]+=m;z.push([i,y,m])}
+  G={...G,p:'rev',a:cur.a,s,d,c,u,st,z};tHost=Date.now()+7000;push();
+}
+let deck=mem(S,'deck')||[];
+const LAF=['Şansa bildin','Eline sağlık','Hadi canım!','Çayım soğudu','Rövanş isterim'];let pick=null,talk={},seenLaf={};
+function ask(n){
+  if(n>=deck.length){G={...G,p:'end'};push();return}
+  const q=deck[n];G={p:'q',k:Math.random().toString(36).slice(2,8),n,N:deck.length,t:G.t,q:q.q,o:q.o,r:G.r,s:G.s,u:G.u||{},st:G.st||{}};tHost=Date.now()+G.t*1000+1500;push();
+}
+$('start').onclick=()=>{
+  const src=$('src').value,mine=own.map(d=>({q:d.q,o:d.o,a:d.a})),base=BASE.map(b=>({q:b[0],o:b.slice(1),a:0}));
+  if(src==='own'&&!mine.length){say('Henüz replik eklenmemiş. Ana sayfadan “Replik ekle”ye gir ya da Karışık seç.');return}
+  const n=+$('cnt').value;let pool=src==='own'?shuffle(mine):src==='base'?shuffle(base):[...shuffle(mine).slice(0,Math.ceil(n*.6)),...shuffle(base)].slice(0,n);
+  deck=shuffle(pool.slice(0,n)).map(q=>{const ix=shuffle(q.o.map((_,i)=>i));return{q:q.q,o:ix.map(i=>q.o[i]),a:ix.indexOf(q.a)}});
+  mem(S,'deck',deck);say('');G={...G,t:+$('sec').value,s:{},u:{},st:{}};ask(0);
+};
+$('next').onclick=()=>host&&G.p==='rev'&&ask(G.n+1);
+$('again').onclick=()=>{G={p:'lobby',r:G.r,s:{}};tHost=Date.now()+2000;push()};
+
+// --- Çizim ---
+const valid=g=>g&&typeof g==='object'&&Array.isArray(g.r)&&['lobby','q','rev','end'].includes(g.p)&&(g.p==='lobby'||g.p==='end'||Array.isArray(g.o));
+const board=(id,g)=>{const tot=(g.N||10)*1000;let h='';for(let i=0;i<4;i++){const r=g.r[i],s=r?int(g.s?.[r[0]]||0,0,99999):0;
+  const note=!r?'boş yer':g.p==='lobby'?(r[0]===pid?'sen':'hazır'):g.p==='q'?(got2(g,r[0])?'cevapladı':'düşünüyor'):g.p==='rev'?(d=>`${s} (${d<0?'−'+-d:'+'+d})`)(int(g.d?.[r[0]]||0,-2000,6000)):s+' puan';
+  h+=`<div class="${r?'':'empty'}"><svg viewBox="0 0 60 107">${glass(id+i,r?(g.p==='lobby'?.85:Math.max(.04,Math.min(1,s/tot))):0)}</svg><b>${r?esc(r[1]):'—'}</b>${r&&talk[r[0]]?.t>Date.now()?`<span class="say">${LAF[talk[r[0]].i]}</span>`:`<span>${esc(note)}${r&&g.p==='q'&&g.st?.[r[0]]>1?' · '+int(g.st[r[0]],0,99)+' seri':''}</span>`}</div>`}
+  if($(id).dataset.h!==h){$(id).dataset.h=h;$(id).innerHTML=h}};
+const got2=(g,i)=>peers.some(p=>p.presence.pid===i&&p.presence.a?.k===g.k);
+function draw(){
+  for(const p of peers){const r=p.presence.r,i=p.presence.pid;if(r&&LAF[r.i]&&seenLaf[i]!==r.n){seenLaf[i]=r.n;talk[i]={i:r.i,t:Date.now()+3000};setTimeout(draw,3050)}}
+  if(!rm||!$('bank').hidden)return;
+  const hp=peers.filter(p=>p.presence.host).sort((a,b)=>(+b.presence.v||0)-(+a.presence.v||0))[0],g=host?G:(valid(hp?.presence.g)?hp.presence.g:null);
+  if(!g){show('lobby');$('hostset').hidden=true;$('wait').textContent=seenHost?'Kurucunun bağlantısı gitti, dönmesi bekleniyor.':'Oda aranıyor…';if(!seenHost)board('g1',{p:'lobby',r:[]});return}
+  seenHost=true;
+  if(!g.r.some(r=>r[0]===pid)){if(g.r.length>=4||g.p!=='lobby'){show('lobby');$('hostset').hidden=true;board('g1',g);$('wait').textContent=g.r.length>=4?'Masa dolu, bu odada zaten 4 kişi var.':'Oyun başlamış. Yeni oyun açılınca masaya oturacaksın.';return}}
+  if(g.p==='lobby'){show('lobby');$('hostset').hidden=!host;$('wait').hidden=host;$('wait').textContent='Odayı kuran kişi oyunu başlatınca ilk soru gelecek.';board('g1',g);return}
+  if(g.p==='end'){show('end');board('g3',g);const m=Math.max(...g.r.map(r=>g.s?.[r[0]]||0)),w=g.r.filter(r=>(g.s?.[r[0]]||0)===m);
+    $('win').textContent=m===0?'Kimse bilemedi, çaylar soğudu':w.length>1?w.map(r=>r[1]).join(' ve ')+' berabere':w[0][1]+' kazandı';$('again').hidden=!host;$('endwait').hidden=host;return}
+  show('play');$('wait').hidden=false;
+  if(shownK!==g.k){shownK=g.k;t0=performance.now();ans=null;pick=null;if(g.p==='rev')ans=g.c?.[pid]??null;const mine=peers.find(p=>p.sameTab)?.presence.a;if(mine?.k===g.k)ans=mine.c;
+    $('qt').textContent=g.q;$('opts').innerHTML=g.o.slice(0,4).map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}
+  $('prog').textContent=`Soru ${g.n+1} / ${g.N}`+(g.n+1===g.N?' · çift puan':'');
+  const rev=g.p==='rev';
+  [...$('opts').children].forEach((b,i)=>{const cut=!rev&&g.h?.[pid]?.includes?.(i);b.disabled=rev||ans!==null||cut;b.className=rev?(i===g.a?'right':i===ans?'wrong':'dim'):i===ans?'mine':cut?'dim':'';
+    let s=b.querySelector('small');const who=rev?g.r.filter(r=>g.c?.[r[0]]===i).map(r=>r[1]).join(', '):'';if(who&&!s)b.append(s=document.createElement('small'));if(s)s.textContent=who});
+  $('res').textContent=rev?(ans===null?'Süre bitti, cevap vermedin.':ans===g.a?'Doğru!':'Yanlış.')+(Array.isArray(g.z)?g.z.map(z=>` ${nm(g,z[0])}, ${nm(g,z[1])} kişisinden ${int(z[2],0,300)} puan aldı.`).join(''):''):ans!==null?'Cevabın gitti, diğerleri bekleniyor.':'Bir şık seç.';
+  const u=g.u?.[pid]||{},shut=rev||ans!==null;$('jok').hidden=rev;$('jh').disabled=shut||!!u.h;$('jd').disabled=shut||!!u.d;$('js').disabled=shut||!!u.s||g.r.length<2;
+  $('jd').setAttribute('aria-pressed',pick?.x==='d');$('js').setAttribute('aria-pressed',pick?.x==='s');$('rakip').hidden=shut||pick?.x!=='s';
+  if(pick?.x==='s'){const h='<span style="align-self:center">Kimin çayı?</span>'+g.r.filter(r=>r[0]!==pid).map(r=>`<button data-p="${esc(r[0])}" aria-pressed="${pick.y===r[0]}">${esc(r[1])}</button>`).join('');if($('rakip').dataset.h!==h){$('rakip').dataset.h=h;$('rakip').innerHTML=h}}
+  $('next').hidden=!(rev&&host);$('next').textContent=g.n+1>=g.N?'Sonuçları göster':'Sonraki soru';
+  board('g2',g);cur=g;
+}
+let cur=null;
+const nm=(g,i)=>g.r.find(r=>r[0]===i)?.[1]||'Biri';
+$('jh').onclick=()=>{rm.presence({j:{k:shownK}}).catch(()=>{});$('jh').disabled=true};
+$('jd').onclick=()=>{pick=pick?.x==='d'?null:{x:'d'};draw()};
+$('js').onclick=()=>{pick=pick?.x==='s'?null:{x:'s',y:cur.r.find(r=>r[0]!==pid)?.[0]};draw()};
+$('rakip').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pick={x:'s',y:b.dataset.p};draw()}};
+let lafT=0;document.querySelectorAll('.laf').forEach(d=>{d.innerHTML=LAF.map((l,i)=>`<button data-l="${i}">${l}</button>`).join('');d.onclick=e=>{const b=e.target.closest('[data-l]');if(!b||!rm||Date.now()-lafT<1000)return;lafT=Date.now();rm.presence({r:{i:+b.dataset.l,n:lafT}}).catch(()=>{})}});
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||ans!==null||cur?.p!=='q')return;
+  ans=+b.dataset.i;rm.presence({a:{k:shownK,c:ans,ms:Math.round(performance.now()-t0),...pick}}).catch(()=>say('Cevap gönderilemedi.'));draw()};
+setInterval(()=>{
+  if(!rm)return;
+  if(host&&G){if(Date.now()>tHost){if(G.p==='q')reveal();else if(G.p==='rev')ask(G.n+1);else if(G.p==='lobby'){hostStep();tHost=Date.now()+4000}}}
+  else if(!seenHost&&Date.now()-joinedAt>8000){leave();say('Bu numarayla açık bir oda bulunamadı. Numarayı kontrol et.');return}
+  if(!$('play').hidden&&cur){const left=cur.p==='q'?Math.max(0,1-(performance.now()-t0)/(cur.t*1000)):0;$('time').style.transform=`scaleX(${left})`;if(cur.p==='q'&&!left&&ans===null)[...$('opts').children].forEach(b=>b.disabled=true)}
+},100);
+$('create').onclick=()=>enter(String(1000+(Math.random()*9000|0)),true);
+$('joinf').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim();if(!/^\d{4}$/.test(c)){say('Oda numarası 4 rakam olmalı.');return}enter(c,false)};
+document.querySelectorAll('.leave').forEach(b=>b.onclick=leave);
+
+// --- Ortak soru bankası ---
+$('oneo').insertAdjacentHTML('beforeend',[0,1,2,3].map(i=>`<div><input type="radio" name="right" id="r${i}" value="${i}" aria-label="${i+1}. şık doğru" ${i?'':'checked'}><input id="o${i}" maxlength="90" aria-label="${i+1}. şık" placeholder="${i+1}. şık"></div>`).join(''));
+$('openq').onclick=()=>{say('');show('bank');list()};$('closeq').onclick=()=>{say('');show('home')};
+function list(){$('qn').textContent=own.length;$('list').innerHTML=own.length?own.map(d=>`<div><p>${esc(d.q)}<br><b>${esc(d.o[d.a])}</b></p><button data-d="${esc(d.id)}">Sil</button></div>`).join(''):`<p class="soft">${ownReady?'Henüz replik yok. İlk repliği yukarıdan ekle.':'Replikler yükleniyor…'}</p>`}
+const okq=d=>d&&typeof d.q==='string'&&d.q.length<=400&&Array.isArray(d.o)&&d.o.length===4&&d.o.every(x=>typeof x==='string'&&x.length<=100)&&Number.isInteger(d.a)&&d.a>=0&&d.a<4;
+Promise.resolve().then(()=>window.claude?.use('db')).catch(()=>null).then(d=>{db=d||null;if(!db){ownReady=true;list();return}
+  db.collection('replikler').onSnapshot(s=>{own=s.docs.map(x=>({...x.data(),id:x.id})).filter(okq);ownReady=true;list()},()=>{ownReady=true;list()})});
+async function add(items){
+  if(!db){say(WEB?'Soru bankasına ulaşılamadı. Sayfayı yenileyip tekrar dene.':'Soru bankasına ulaşılamadı. Claude hesabınla giriş yapman gerekiyor.');return false}
+  try{for(const it of items)await db.collection('replikler').add(it);say(items.length+' soru eklendi.');return true}
+  catch(e){say(e?.code==='quota_exceeded'?'Soru bankası dolu.':WEB?'Kaydedilemedi, birazdan tekrar dene.':'Kaydedilemedi. Replik eklemek için sayfada düzenleme iznin olmalı; repliği sayfanın sahibine gönderebilirsin.');return false}
+}
+$('bulkf').onsubmit=async e=>{e.preventDefault();const good=[],bad=[];
+  for(const l of $('bulk').value.split('\n').map(x=>x.trim()).filter(Boolean)){const k=l.lastIndexOf('|'),t=l.slice(0,k).trim().replace(/^["“]|["”]$/g,''),w=l.slice(k+1).trim().toLocaleLowerCase('tr'),a=WHO.findIndex(x=>x.toLocaleLowerCase('tr')===w);
+    if(k<1||!t||!w||t.length>300)bad.push(l);else good.push({q:`Kim söyledi? “${t}”`,o:WHO,a:a<0?3:a})}
+  if(!good.length){say('Her satır “replik | söyleyen” biçiminde olmalı.');return}
+  if(await add(good)){$('bulk').value=bad.join('\n');if(bad.length)say(`${good.length} soru eklendi. Kutuda kalan ${bad.length} satırda | işareti ya da isim eksik.`)}};
+$('onef').onsubmit=async e=>{e.preventDefault();const q=$('oneq').value.trim(),o=[0,1,2,3].map(i=>$('o'+i).value.trim());if(!q||o.some(x=>!x)){say('Soruyu ve dört şıkkı da doldur.');return}
+  if(await add([{q,o,a:+document.querySelector('[name=right]:checked').value}]))$('onef').reset()};
+$('list').onclick=async e=>{const b=e.target.closest('[data-d]');if(!b)return;b.disabled=true;try{await db.doc('replikler/'+b.dataset.d).delete()}catch{b.disabled=false;say(WEB?'Bunu sadece ekleyen kişi silebilir.':'Silinemedi, düzenleme iznin olmayabilir.')}};
+
+// --- Sayfa yenilenirse kaldığı yerden devam ---
+const F=['name','code','bulk','oneq','o0','o1','o2','o3'];
+const boot=d=>{for(const i of F)if(d?.f?.[i])$(i).value=d.f[i];const h=/^#oda-(\d{4})$/.exec(location.hash);if(h&&!$('code').value)$('code').value=h[1];
+  const s=mem(S,'game');if(s&&/^\d{4}$/.test(s.code)&&$('name').value&&(!s.host||valid(s.g)))enter(s.code,!!s.host,s.g)};
+list();const hot=window.claude?.hot;hot?.snapshot?.(()=>({f:Object.fromEntries(F.map(i=>[i,$(i).value]))}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
