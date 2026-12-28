@@ -2,6 +2,8 @@
 
 4 kişinin aynı anda oynadığı replik ve bilgi yarışı. Hayran yapımıdır, Gibi dizisiyle veya yapımcısıyla resmî bir bağı yoktur.
 
+Oyna: https://zikirbaz.github.io/replik-yarisi/
+
 ## Kurulum
 
 1. [Firebase konsolunda](https://console.firebase.google.com) ücretsiz bir proje aç.
