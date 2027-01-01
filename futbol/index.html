@@ -123,13 +123,13 @@ input[type=text]{width:100%;height:50px;border:0;border-radius:10px;padding:0 14
 .kk{width:46px;height:46px;min-height:46px!important;padding:9px!important;border-radius:12px;background:#0c3a1fcc}.kk svg{width:28px;height:28px;fill:#fff;display:block}
 #mn{right:10px;top:10px}#kb{right:64px;top:10px}#lf{right:10px;top:64px}#hn{right:64px;top:64px}#kb[aria-pressed=true]{background:#ffd21f}#kb[aria-pressed=true] svg{fill:#10203a}
 #lm{right:10px;top:118px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#07183acc;border-radius:14px;padding:8px;width:min(344px,calc(100vw - 20px));z-index:6}#lm button{font-size:16px;padding:2px 6px;min-height:44px;line-height:1.05}
-#pad{left:10px;bottom:10px;width:min(40vw,236px);height:176px;border-radius:26px}
+#pad{left:32px;bottom:10px;width:min(40vw,236px);height:176px;border-radius:26px}
 #pad::before{content:"";position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px;border-radius:50%;background:#0c3a1f99;border:3px solid #fff}
 #kn{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 2px 0 #0004}
 #tb,#zb{width:96px;height:96px;border-radius:50%;padding:0;font-weight:800;font-size:21px;line-height:1}
 #tb{right:12px;bottom:14px;background:radial-gradient(circle,#c4580a 0 61%,#0000 62%),conic-gradient(#ffd21f var(--b,0deg),#0b1016b0 0);display:grid;place-content:center}#tb i{font-style:normal;font-size:17px;opacity:.95}#tb.bos{opacity:.62}
 #zb{right:118px;bottom:20px;width:84px;height:84px;background:#0f5fd0d0;border:3px solid #fff}
-.sol #pad{left:auto;right:10px}.sol #tb{right:auto;left:12px}.sol #zb{right:auto;left:118px}
+.sol #pad{left:auto;right:32px}.sol #tb{right:auto;left:12px}.sol #zb{right:auto;left:118px}
 @media(max-height:480px){#pad{height:154px}}
 @media(orientation:portrait){#sk{top:10px;left:10px;transform:none}#nt{top:122px;padding:0 16px}#big{font-size:72px}#gl b{font-size:70px}#zb{bottom:112px;right:16px}.sol #zb{left:16px}#pad{bottom:22px}#gl.tk{bottom:84px}}
 </style>
@@ -443,7 +443,7 @@ function fxKur(){const w=Math.floor(innerWidth*pr),h=Math.floor(innerHeight*pr),
 function fxSil(){if(fR){for(const k in fR)fR[k].dispose();fR=null}}
 const gec=(m,to)=>{fQ.material=m;R.setRenderTarget(to);R.render(fS,fC)};
 /* ---------- fizik: saf hesap, sahneye dokunmaz ---------- */
-const GAME='hs2',SURUM=3;
+const GAME='hs2',SURUM=4;
 // saha: |x|<=W, |z|<=L; köşeler kesik; kaleler z=±L'de. Kırmızı -z kalesini, mavi +z kalesini korur
 const L=73,W=48,KC=18,H=21,GW=12,GH=8.6,GD=7.5,BR=2.6,FR=4.7,GB=15.5,GA=21,CR=1.75,VN=27,VT=42,R2=Math.SQRT1_2;
 const TAK=[{n:'Kırmızı',c:'#e8351e',k:['#d3121f','#f0641a']},{n:'Mavi',c:'#1f8fff',k:['#0f5fd0','#12a0b8']}];
@@ -816,15 +816,17 @@ let wl=null;const uyanik=()=>{if(room&&!document.hidden)try{navigator.wakeLock?.
 const bekle=ms=>new Promise(q=>setTimeout(q,ms));
 async function geriDon(){
   let k;try{k=JSON.parse(localStorage.hsGeri||'null')}catch{}
-  if(!k||!/^\d{4}$/.test(k.code)||Date.now()-k.t>24e4||room||busy)return;const h=/^#oda-(\d{4})$/.exec(location.hash);if(h&&h[1]!==k.code)return;
+  if(!k||!/^\d{4}$/.test(k.code)||Date.now()-k.t>24e4||room||busy){kopMsj();return}const h=/^#oda-(\d{4})$/.exec(location.hash);if(h&&h[1]!==k.code)return;
   let ayni=false;try{ayni=!!sessionStorage.hsGeri}catch{}
   if(!ayni){const t=k.t;if(Date.now()-t<3000)await bekle(3200);try{if(JSON.parse(localStorage.hsGeri).t!==t)return}catch{return}if(room||busy)return;pid=k.pid;try{sessionStorage.tdPid=pid}catch{}} // oyun başka sekmede açıksa karışma
   let n='sayfa yenilendi';try{if(sessionStorage.hsKart)n='';else if(!(+localStorage.hsKap>=k.t-1500))n='telefon sayfayı kapattı, bellek yetmedi'}catch{}if(n)kopYaz(n);
   geri=k;$('code').value=k.code;for(let i=0;i<8&&geri&&!room;i++){say('Odaya geri dönülüyor…');await enter('join');if(!room&&geri)await bekle(2500)}}
 addEventListener('pagehide',()=>{odaYaz();try{localStorage.hsKap=Date.now()}catch{}});
 addEventListener('visibilitychange',()=>{if(document.hidden)odaYaz();else uyanik()});
-// geri tuşu veya kenardan kaydırma odadan çıkarmaz, arka arkaya iki kez yapılırsa çıkarır
-addEventListener('popstate',()=>{if(!room)return;if(now()-geriT<2.5){leave();return}geriT=now();try{history.pushState({oda:1},'',local?'#':'#oda-'+code)}catch{}uyar('Çıkmak için bir daha geri git',2.5)});
+// geri tuşu veya kenardan kaydırma odadan hiçbir zaman çıkarmaz: çıkış yalnızca düğmeyle
+addEventListener('popstate',()=>{if(!room)return;try{history.pushState({oda:1},'',local?'#':'#oda-'+code)}catch{}if(now()-geriT>5)uyar(race?'Çıkmak için durdur tuşuna bas':'Çıkmak için Odadan çık düğmesine bas',1.6);geriT=now()});
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
+const kopMsj=()=>{try{const k=JSON.parse(localStorage.hsKop||'[]')[0];if(k&&Date.now()-k[0]<9e5)say('Son kopma '+new Date(k[0]).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'})+': '+k[1])}catch{}};
 let uyT=0;const uyar=(s,d)=>{const e=$('kp');e.textContent=s;e.hidden=false;uyT=now()+d};
 let room=null,gs=null,host=false,code='',people=[],gar={v:0,c:2,r:0,d:0},tkm=-1,joinT=0,seen=false,local=false,busy=false;
 const A0={h:1,sr:1,zor:1,bots:1};try{Object.assign(A0,JSON.parse(localStorage.hsOda||'{}'))}catch{}
@@ -845,7 +847,7 @@ async function enter(kind){
       if(host)gs={r:0,p:'lobby',ep:1,h:A0.h,sr:A0.sr,zor:A0.zor,bo:A0.bots,kn:0,bn:0,sc:[0,0],s:[{id:pid,n:clean($('name').value),...gar,t:0,y:0}]};
       try{await rm.presence({...base(),host:host?{c:1}:null,hs:host?gs:null});room=rm;break}catch(e){if(!host||i>4)throw e;try{await rm.leave()}catch{}}
     }
-    joinT=now();room.onPeers(e=>{people=e.peers;sync()});say('');if(host&&trk?.i!==gs.h){build(gs.h);camSnap=true}try{const u=local?'#':'#oda-'+code;if(history.state?.oda)history.replaceState({oda:1},'',u);else{history.replaceState(null,'',u);history.pushState({oda:1},'',u)}}catch{}ackG=now();uyanik();
+    joinT=now();room.onPeers(e=>{people=e.peers;sync()});say('');if(host&&trk?.i!==gs.h){build(gs.h);camSnap=true}try{const u=local?'#':'#oda-'+code;if(history.state?.oda)history.replaceState({oda:1},'',u);else{history.replaceState(null,'',u);if(!IOS||history.length>1)history.pushState({oda:1},'',u)}}catch{}ackG=now();uyanik();
     show('lobby');vk='';if(host)view();paint()
   }catch(e){console.error(e);say(geri?'Odaya geri dönülüyor…':'Bağlantı kurulamadı. Tekrar dene.');room=null}finally{busy=false}
 }
@@ -972,6 +974,7 @@ const pad=$('pad'),kn=$('kn');let pm=null;const mv=e=>{const r=pad.getBoundingCl
 pad.onpointerdown=e=>{e.preventDefault();if(pm)return;const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(e.clientX-cx,e.clientY-cy);pm=d<58?{id:e.pointerId,x:cx,y:cy}:{id:e.pointerId,x:cl(e.clientX,r.left+46,r.right-46),y:cl(e.clientY,r.top+46,r.bottom-46)};inp.tut=true;try{pad.setPointerCapture(e.pointerId)}catch{}mv(e)};
 pad.onpointermove=e=>{if(pm&&e.pointerId===pm.id)mv(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(pm&&e.pointerId===pm.id){pm=null;inp.x=inp.y=0;inp.tut=false;kn.style.transform=''}};
 const tb=$('tb');tb.onpointerdown=e=>{e.preventDefault();try{tb.setPointerCapture(e.pointerId)}catch{}inp.bo=true};tb.onpointerup=tb.onpointercancel=tb.onlostpointercapture=()=>inp.bo=false;$('zb').onpointerdown=e=>{e.preventDefault();inp.zi=(inp.zi+1)%1e6};
+for(const n of['touchstart','touchmove'])document.addEventListener(n,e=>{if(!$('hud').hidden&&(e.target===cvs||e.target===document.body||e.target===document.documentElement))e.preventDefault()},{passive:false});
 for(const n of['touchstart','touchmove'])$('hud').addEventListener(n,e=>{if(!e.target.closest?.('#mn,#lf,#lm,#kb,#gc'))e.preventDefault()},{passive:false});
 for(const n of['contextmenu','gesturestart','dblclick'])addEventListener(n,e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 const key=(e,d)=>{if($('hud').hidden||!race)return;const k=e.code;if(/Arrow|Space|Shift/.test(k))e.preventDefault();inp.k[k]=d;const K=inp.k;inp.x=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0);inp.y=(K.ArrowUp||K.KeyW?1:0)-(K.ArrowDown||K.KeyS?1:0);inp.tut=!!(inp.x||inp.y)&&!(AYR.dir&&!inp.y);inp.bo=!!(K.ShiftLeft||K.ShiftRight||K.KeyE);if(d&&!e.repeat){if(k==='Space')inp.zi++;if(k==='KeyC')kamD();if(k==='KeyH')toot()}};

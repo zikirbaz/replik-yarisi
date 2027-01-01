@@ -126,7 +126,7 @@ input[type=text]{width:100%;height:50px;border:0;border-radius:10px;padding:0 14
 #big.cd{transform:translate(21vw,-6vh);font-size:66px}
 @media(orientation:portrait){#zr{left:12px;top:31%}#tk{left:12px;top:27%}#big.cd{transform:translateY(30vh)}#mr{left:92px;right:130px;width:auto;transform:none}#nt{top:200px;padding:0 16px}}
 #hud .t{pointer-events:auto;touch-action:none;text-shadow:none}
-#pad{left:12px;bottom:14px;width:min(46vw,270px);height:116px;border-radius:58px;background:#0a4da2b8;border:3px solid #fff}
+#pad{left:34px;bottom:14px;width:min(44vw,270px);height:116px;border-radius:58px;background:#0a4da2b8;border:3px solid #fff}
 #kn{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:#fff;pointer-events:none}
 #pad svg{position:absolute;top:38px;width:34px;height:34px;fill:#fff}
 #dr,#it{width:92px;height:92px;border-radius:50%;padding:0;font-weight:800;border:3px solid #fff}
@@ -137,7 +137,7 @@ input[type=text]{width:100%;height:50px;border:0;border-radius:10px;padding:0 14
 #dr.c1{box-shadow:0 0 0 8px #38b6ff}#dr.c2{box-shadow:0 0 0 10px #ffd21f}#dr.c3{box-shadow:0 0 0 12px #c44dff}
 @media(max-height:480px){#pad{height:100px}#pad svg{top:30px}}
 @media(orientation:portrait){#hz{bottom:148px;left:22px;transform:none;text-align:left;font-size:38px}#hz span{margin-left:0;width:110px}#mn{right:10px;top:126px}#hn{right:10px;top:180px}#lf{right:10px;top:234px}#lm{top:180px;right:64px}#bn{top:40%}#nt{top:210px!important;padding:0 62px}}
-.sol #pad{left:auto;right:12px}.sol #dr{right:auto;left:14px}.sol #it{right:auto;left:96px}@media(orientation:landscape) and (max-height:365px){.sol #it{left:116px;bottom:14px}}@media(orientation:portrait){.sol #hz{left:auto;right:22px;text-align:right}.sol #hz span{margin-left:auto;margin-right:0}}
+.sol #pad{left:auto;right:34px}.sol #dr{right:auto;left:14px}.sol #it{right:auto;left:96px}@media(orientation:landscape) and (max-height:365px){.sol #it{left:116px;bottom:14px}}@media(orientation:portrait){.sol #hz{left:auto;right:22px;text-align:right}.sol #hz span{margin-left:auto;margin-right:0}}
 </style>
 <section id="hud" hidden>
 <div id="rk"><b></b><i></i></div><div id="lp"></div><ol id="sr"></ol><canvas id="mm" width="336" height="336"></canvas><div id="mr" hidden></div><div id="nt" role="status"></div><div id="big"></div><div id="bn"></div><div id="hz"><b>0</b><i>km/s</i><span><u></u></span></div><div id="fs"></div><div id="tk" hidden><b>Ceza makbuzu</b><span id="tp"></span><span id="th"></span><em>Yaz kızım!</em></div><div id="zr" hidden><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b></b></div><div id="og" hidden><span></span></div>
@@ -183,7 +183,7 @@ const COL=['#e8351e','#1f8fff','#ffc414','#2fb457'],VEH=['Taksi','Dolmuş','Kamy
 const PAINT=[['Kırmızı','#c4122c'],['Mavi','#0f5fd0'],['Sarı','#ffc21a'],['Yeşil','#16914a'],['Turuncu','#f0641a'],['Beyaz','#f1f0ea'],['Siyah','#14161b'],['Gümüş','#a7b0bb'],['Mor','#6a2cb0'],['Pembe','#ea4a97'],['Turkuaz','#0fa3a8'],['Bordo','#6e1024']];
 const JANT=['Beş kollu','Çok kollu','Çelik','Siyah'],DESEN=['Düz','Çift şerit','Yan şerit','Damalı'];
 const lum=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255},ters=c=>lum(c)>.52?'#15171c':'#f6f3ea';
-const LAPS=3,HW=8,LIM=15,VMAX=34,PTS=[10,7,5,3],GAME='td6',SURUM=8;
+const LAPS=3,HW=8,LIM=15,VMAX=34,PTS=[10,7,5,3],GAME='td6',SURUM=9;
 // Eşyalar: 1 yağ, 2 füze, 3 turbo, 4 kalkan
 const ITEM=['Boş','Yağ','Füze','Turbo','Kalkan','Maymuş','Radar','Halat'];
 const sv=s=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+s+'</svg>';
@@ -281,7 +281,7 @@ const AN=Math.min(16,R.capabilities.getMaxAnisotropy());
 try{gfx=localStorage.tdGfx||'oto';localStorage.removeItem('tdQ5');Q=GQ[gfx]??1;if(gfx==='oto'){const k=JSON.parse(localStorage.tdNet||'null');if(k&&Date.now()-k.z<3*864e5){Q=cl(+k.q||0,0,5);tavan=cl(+k.t||0,0,5)}}}catch{}
 const netYaz=()=>{if(gfx==='oto')try{localStorage.tdNet=JSON.stringify({q:Q,t:tavan,z:Date.now()})}catch{}};
 const size=()=>{const w=innerWidth,h=innerHeight;pr=Math.min(devicePixelRatio||1,QS[Q][0],Math.max(1,Math.sqrt(3.1e6/(w*h))));R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};addEventListener('resize',size);
-cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(gfx==='oto')localStorage.tdNet=JSON.stringify({q:Math.min(5,Q+2),t:Math.min(5,Q+1),z:Date.now()});else localStorage.tdGfx=gfx==='yuksek'?'orta':'dusuk';kopYaz('ekran kartı belleği yetmedi');sessionStorage.tdKart='1'}catch{}odaYaz();setTimeout(()=>location.reload(),400)});
+cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(gfx==='oto')localStorage.tdNet=JSON.stringify({q:Math.min(5,Q+2),t:Math.min(5,Q+1),z:Date.now()});else localStorage.tdGfx=gfx==='yuksek'?'orta':'dusuk';kopYaz('ekran kartı belleği yetmedi, '+(race?(trk?.n||'')+' '+Math.round(ftime())+'. saniye, ':'')+'grafik '+Q);sessionStorage.tdKart='1'}catch{}odaYaz();setTimeout(()=>location.reload(),400)});
 /* otomatik kalite: kasarsa iki kademe iner. İnmek işe yaramıyorsa (telefon 30 kareye kilitliyse) geri çıkar.
    Bir süre akıcı giderse birer kademe yükselir, yükselince kasarsa o kademeyi üst sınır sayar */
 let oS0=0,oN=0,oAt=30,oIyi=0,oDen=0,oM=0,oQ=0,oKap=0;
@@ -861,7 +861,7 @@ function startRace(g){
   if(trk.gece)for(const c of race.cars)farlar(c.mesh);
   for(const c of race.cars){c.local=c.id===pid||(c.bot&&host);if(c.id===pid)race.me=c;else c.mesh.add(c.mesh.tag=tag(c.n,'#fff'))}
   const me=race.me;if(!me)return;
-  try{const q=JSON.parse(localStorage.tdCar||'null');if(!local&&q&&q.r===g.r&&q.code===code&&q.pid===pid&&q.t>0){Object.assign(me,q.c);ilerle(me,q.w);if(host&&Array.isArray(q.b))for(const b of q.b){const c=race.cars[b.i];if(c?.bot){Object.assign(c,b.c);ilerle(c,q.w)}}if(kal>-.5)race.t0=now()-q.t}}catch{}
+  try{const q=JSON.parse(localStorage.tdCar||'null');if(q&&q.r===g.r&&q.code===code&&q.pid===pid&&q.t>0){Object.assign(me,q.c);ilerle(me,q.w);if(host&&Array.isArray(q.b))for(const b of q.b){const c=race.cars[b.i];if(c?.bot){Object.assign(c,b.c);ilerle(c,q.w)}}if(kal>-.5)race.t0=now()-q.t}}catch{}
   camSnap=true;try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}
 }
 const hit=c=>{if(c.shield>0){c.shield=0;if(c===race.me){note('Kalkan korudu');bip(900,.2,'sine',.08)}return}if(c.spin>0)return;c.spin=1.1;c.v*=.35;c.boost=0;c.ch=0;if(c===race.me){bip(300,.5,'sawtooth',.09,60);vib(200)}};
@@ -1251,21 +1251,24 @@ let pid;try{pid=sessionStorage.tdPid||(sessionStorage.tdPid=Math.random().toStri
 // Odada iken her saniye kaydedilir; sayfa yenilenirse ya da telefon oyunu kapatırsa buradan geri dönülür
 let geri=null,geriT=-9,ackG=0;
 const kopYaz=n=>{try{const L=JSON.parse(localStorage.tdKop||'[]');L.unshift([Date.now(),n]);localStorage.tdKop=JSON.stringify(L.slice(0,5))}catch{}};
-function odaYaz(){if(!room||local||!gs)return;try{localStorage.tdOda=JSON.stringify({code,pid,t:Date.now(),T:Tz(),kur:host?1:0,gs});sessionStorage.tdOda='1'}catch{}}
+function odaYaz(){if(!room||!gs)return;try{localStorage.tdOda=JSON.stringify({code,pid,t:Date.now(),T:Tz(),kur:host?1:0,yer:local?1:0,sn:race?Math.round(ftime()):0,q:Q,gs});sessionStorage.tdOda='1'}catch{}}
 const odaSil=()=>{geri=null;try{localStorage.removeItem('tdOda');sessionStorage.removeItem('tdOda')}catch{}};
 let wl=null;const uyanik=()=>{if(room&&!document.hidden)try{navigator.wakeLock?.request('screen').then(q=>wl=q).catch(()=>{})}catch{}}; // ekran kendiliğinden kapanmasın
 const bekle=ms=>new Promise(q=>setTimeout(q,ms));
 async function geriDon(){
   let k;try{k=JSON.parse(localStorage.tdOda||'null')}catch{}
-  if(!k||!/^\d{4}$/.test(k.code)||Date.now()-k.t>24e4||room||busy)return;const h=/^#oda-(\d{4})$/.exec(location.hash);if(h&&h[1]!==k.code)return;
+  if(!k||!/^\d{4}$/.test(k.code)||Date.now()-k.t>(k.yer?9e4:24e4)||room||busy){kopMsj();return}const h=/^#oda-(\d{4})$/.exec(location.hash);if(h&&h[1]!==k.code)return;
   let ayni=false;try{ayni=!!sessionStorage.tdOda}catch{}
   if(!ayni){const t=k.t;if(Date.now()-t<3000)await bekle(3200);try{if(JSON.parse(localStorage.tdOda).t!==t)return}catch{return}if(room||busy)return;pid=k.pid;try{sessionStorage.tdPid=pid}catch{}} // oyun başka sekmede açıksa karışma
-  let n='sayfa yenilendi';try{if(sessionStorage.tdKart)n='';else if(!(+localStorage.tdKap>=k.t-1500))n='telefon sayfayı kapattı, bellek yetmedi'}catch{}if(n)kopYaz(n);
+  let n='sayfa yenilendi';try{if(sessionStorage.tdKart)n='';else if(!(+localStorage.tdKap>=k.t-1500))n='telefon sayfayı kapattı, bellek yetmedi'}catch{}if(n)kopYaz(n+(k.sn>0?', '+(TRK[k.gs?.k]?.n||'')+' '+k.sn+'. saniye':'')+', grafik '+k.q);
+  if(k.yer){if(k.gs?.p!=='race'||k.gs.m===2){odaSil();kopMsj();return}selT=k.gs.k;selH=k.gs.h;await enter('solo');if(!room)return;code=k.code;gs=k.gs;off=k.T+(Date.now()-k.t)/1000-now();vk='';view();push(true);note('Yarışa geri döndün');return}
   geri=k;$('code').value=k.code;for(let i=0;i<8&&geri&&!room;i++){say('Odaya geri dönülüyor…');await enter('join');if(!room&&geri)await bekle(2500)}}
 addEventListener('pagehide',()=>{odaYaz();arYaz();try{localStorage.tdKap=Date.now()}catch{}});
 addEventListener('visibilitychange',()=>{if(document.hidden)odaYaz();else uyanik()});
-// geri tuşu veya kenardan kaydırma odadan çıkarmaz, arka arkaya iki kez yapılırsa çıkarır
-addEventListener('popstate',()=>{if(!room)return;if(now()-geriT<2.5){leave();return}geriT=now();try{history.pushState({oda:1},'',local?'#':'#oda-'+code)}catch{}uyar('Çıkmak için bir daha geri git',2.5)});
+// geri tuşu veya kenardan kaydırma odadan hiçbir zaman çıkarmaz: çıkış yalnızca düğmeyle
+addEventListener('popstate',()=>{if(!room)return;try{history.pushState({oda:1},'',local?'#':'#oda-'+code)}catch{}if(now()-geriT>5)uyar(race?'Çıkmak için durdur tuşuna bas':'Çıkmak için Odadan çık düğmesine bas',1.6);geriT=now()});
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
+const kopMsj=()=>{try{const k=JSON.parse(localStorage.tdKop||'[]')[0];if(k&&Date.now()-k[0]<9e5)say('Son kopma '+new Date(k[0]).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'})+': '+k[1])}catch{}};
 let uyT=0;const uyar=(s,d)=>{const e=$('kp');e.textContent=s;e.hidden=false;uyT=now()+d};
 let room=null,gs=null,host=false,code='',people=[],gar={v:0,c:2,r:0,d:0},joinT=0,lost=0,seen=false,local=false,bots=true,selT=0,busy=false,firstFin=0;
 const WEB=!!window.WEB_SURUMU,save=()=>{try{localStorage.tdName=$('name').value;localStorage.tdGar=JSON.stringify(gar)}catch{}};
@@ -1289,7 +1292,7 @@ async function enter(kind,mod){
       try{await rm.presence({...base(),host:host?{c:1}:null,hs:host?gs:null});room=rm;break}catch(e){if(!host||i>4)throw e;try{await rm.leave()}catch{}}
     }
     joinT=now();room.onPeers(e=>{people=e.peers;sync()});say('');
-    trk&&host&&yeni(gs.k,gs.h)&&(build(gs.k,gs.h),camSnap=true);try{const u=local?'#':'#oda-'+code;if(history.state?.oda)history.replaceState({oda:1},'',u);else{history.replaceState(null,'',u);history.pushState({oda:1},'',u)}}catch{}ackG=now();uyanik();
+    trk&&host&&yeni(gs.k,gs.h)&&(build(gs.k,gs.h),camSnap=true);try{const u=local?'#':'#oda-'+code;if(history.state?.oda)history.replaceState({oda:1},'',u);else{history.replaceState(null,'',u);if(!IOS||history.length>1)history.pushState({oda:1},'',u)}}catch{}ackG=now();uyanik();
     show('lobby');vk='';if(host)view();paint()
   }catch(e){console.error(e);say(geri?'Odaya geri dönülüyor…':'Bağlantı kurulamadı. Tekrar dene.');room=null}finally{busy=false}
 }
@@ -1395,7 +1398,7 @@ setInterval(()=>push(),40);
 const arSak=c=>({x:c.x,z:c.z,h:c.h,m:c.m,v:Math.max(0,c.v),prog:c.prog,lat:c.lat,item:c.item,fin:c.fin,lap:c.lap,laps:c.laps,ist:c.ist,y:0,go1:1});
 // oyuncu yokken araba orta hızla yoluna devam etmiş sayılır, geri dönünce çok geride kalınmaz
 function ilerle(c,w){const s=cl((Date.now()-num(w))/1000-.5,0,30);if(!num(w)||c.fin||s<=0)return;let j=Math.min(c.prog+Math.round(s*11),LAPS*trk.N-6);while(bosta(trk,j)||bosta(trk,j+3))j++;if(j<=c.prog)return;const p=at(trk,j);Object.assign(c,{prog:j,x:p.x,z:p.z,lat:0,h:p.h,m:p.h,v:24,fr:0})}
-function arYaz(){const c=race?.me;if(!c||local)return;try{localStorage.tdCar=JSON.stringify({r:race.r,code,pid,t:now()-race.t0,w:Date.now(),c:arSak(c),b:host?race.cars.filter(q=>q.bot).map(q=>({i:q.seat,c:arSak(q)})):0})}catch{}}
+function arYaz(){const c=race?.me;if(!c||race.tt)return;try{localStorage.tdCar=JSON.stringify({r:race.r,code,pid,t:now()-race.t0,w:Date.now(),c:arSak(c),b:host?race.cars.filter(q=>q.bot).map(q=>({i:q.seat,c:arSak(q)})):0})}catch{}}
 setInterval(()=>{odaYaz();arYaz()},1000);
 
 /* ---------- düğmeler ---------- */
@@ -1438,6 +1441,8 @@ const dr=$('dr');dr.onpointerdown=e=>{e.preventDefault();try{dr.setPointerCaptur
 $('s3').onclick=()=>{skip=true};
 $('s1').onclick=()=>turnW(-1);$('s2').onclick=()=>turnW(1);
 $('it').onpointerdown=e=>{e.preventDefault();if(race?.me)useItem(race.me)};
+// boş yere dokunmak da kaydırma ya da geri hareketi başlatmasın
+for(const n of['touchstart','touchmove'])document.addEventListener(n,e=>{if(!$('hud').hidden&&(e.target===cvs||e.target===document.body||e.target===document.documentElement))e.preventDefault()},{passive:false});
 for(const n of['touchstart','touchmove'])$('hud').addEventListener(n,e=>{if(!e.target.closest?.('#mn,#lf,#lm,#sp'))e.preventDefault()},{passive:false});
 for(const n of['contextmenu','gesturestart','dblclick'])addEventListener(n,e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 const key=(e,d)=>{if($('hud').hidden||!race)return;const k=e.code;if(/Arrow|Space|Shift/.test(k))e.preventDefault();if(d&&!e.repeat&&race.me?.fin&&/^Arrow(Left|Right)$/.test(k)){turnW(k==='ArrowLeft'?-1:1);return}inp.k[k]=d;inp.st=(inp.k.ArrowRight||inp.k.KeyD?1:0)-(inp.k.ArrowLeft||inp.k.KeyA?1:0);inp.dr=!!(inp.k.Space||inp.k.ArrowDown||inp.k.KeyS);if(d&&!e.repeat){if((k==='ArrowUp'||k==='KeyE'||k==='ShiftLeft')&&race.me)useItem(race.me);if(k==='KeyH')toot()}};
